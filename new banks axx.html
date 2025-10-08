@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Schol Demo Wallet</title>
+  <style>
+    :root {
+      --bg: #071026;
+      --panel: #0b1220;
+      --accent: #ffd166;
+      --muted: #9aa7bb;
+    }
+    html, body {
+      height:100%; margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+    body {
+      background: linear-gradient(180deg, #061022, #04131a);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .app {
+      width: 420px;
+      max-width: 96vw;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      position: relative;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd166, #ffb86b);
+      color: #072023;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .titles .t1 {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .titles .t2 {
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .badge {
+      background: rgba(255,255,255,0.06);
+      color: #ffdede;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12px;
+      z-index: 2;
+      position: relative;
+    }
+    .hide-ui {
+      position: absolute;
+      right: 70px; /* now placed left of the DEMO badge */
+      top: 18px;
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 6px 10px;
+      border-radius: 8px;
+      z-index: 10;
+      cursor: pointer;
+      font-weight: 700;
+      transition: opacity 0.3s;
+    }
+    .watermark {
+      position: absolute;
+      left: 6%;
+      top: 42%;
+      transform: translateY(-50%) rotate(-18deg);
+      color: rgba(255,255,255,0.06);
+      font-size: 64px;
+      font-weight: 900;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+    .content {
+      padding: 14px 16px 6px 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .balance-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .balance {
+      font-size: 56px;
+      font-weight: 900;
+      margin-top: 6px;
+      text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+    .sub {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .primary {
+      background: linear-gradient(180deg, #ffd166, #ffb86b);
+      color: #072023;
+    }
+    .ghost {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.04);
+      color: var(--muted);
+    }
+    .tx-list {
+      margin-top: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 6px;
+      display: none;
+    }
+    .tx {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .tx .left {
+      display: flex;
+      flex-direction: column;
+    }
+    .tx .meta {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .tx-actions {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .small-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="watermark">DEMO</div>
+    <header>
+      <div class="brand">
+        <div class="logo">Sc</div>
+        <div class="titles">
+          <div class="t1">Schol</div>
+          <div class="t2">Demo Wallet</div>
+        </div>
+      </div>
+      <div id="hideUiBtn" class="hide-ui">Hide UI</div>
+      <div class="badge">DEMO</div>
+    </header>
+
+    <div class="content">
+      <div class="balance-label">Available balance</div>
+      <div id="balance" class="balance">$0.00</div>
+      <div class="sub">Tap to edit balance, double-tap to view transactions.</div>
+
+      <div class="controls" id="controls">
+        <button id="addTx" class="primary">Add Transaction</button>
+        <button id="editExact" class="ghost">Edit Balance</button>
+        <button id="toggleHide" class="ghost">Hide</button>
+        <button id="clearAll" class="ghost">Clear All</button>
+      </div>
+
+      <div id="txList" class="tx-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const balanceEl = document.getElementById('balance');
+    const txList = document.getElementById('txList');
+    const hideUiBtn = document.getElementById('hideUiBtn');
+    const editExact = document.getElementById('editExact');
+    const addTx = document.getElementById('addTx');
+    const toggleHide = document.getElementById('toggleHide');
+    const clearAll = document.getElementById('clearAll');
+    const controls = document.getElementById('controls');
+
+    let balance = 0;
+    let transactions = [];
+    let uiHidden = false;
+
+    function saveData() {
+      localStorage.setItem('demoWalletData', JSON.stringify({ balance, transactions }));
+    }
+    function loadData() {
+      const saved = localStorage.getItem('demoWalletData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        balance = data.balance || 0;
+        transactions = data.transactions || [];
+      }
+    }
+
+    function fmtUSD(n) {
+      const sign = n < 0 ? '-' : '';
+      const x = Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return sign + '$' + x;
+    }
+
+    function renderBalance() {
+      balanceEl.textContent = fmtUSD(balance);
+    }
+
+    function renderTransactions() {
+      if (transactions.length === 0) {
+        txList.innerHTML = `<div class="muted" style="text-align:center;">No transactions yet</div>`;
+        return;
+      }
+      txList.innerHTML = transactions.map((tx, i) => `
+        <div class="tx">
+          <div class="left">
+            <div class="meta">${tx.name}</div>
+            <div class="muted">${tx.time}</div>
+          </div>
+          <div class="tx-actions">
+            <div>${fmtUSD(tx.amount)}</div>
+            <button class="small-btn" onclick="editTransaction(${i})">Edit</button>
+            <button class="small-btn" onclick="deleteTransaction(${i})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addTransaction() {
+      const name = prompt("Transaction name:");
+      if (!name) return;
+      const amountStr = prompt("Amount (use negative for spending):");
+      if (amountStr === null) return;
+      const amount = parseFloat(amountStr);
+      if (isNaN(amount)) {
+        alert("Invalid amount.");
+        return;
+      }
+
+      const time = new Date().toLocaleString();
+      transactions.unshift({ name, amount, time });
+      balance += amount;
+      renderBalance();
+      renderTransactions();
+      saveData();
+    }
+
+    window.editTransaction = function(i) {
+      const tx = transactions[i];
+      const newName = prompt("Edit name:", tx.name);
+      if (newName === null) return;
+      const newAmountStr = prompt("Edit amount:", tx.amount);
+      if (newAmountStr === null) return;
+      const newAmount = parseFloat(newAmountStr);
+      if (isNaN(newAmount)) return;
+
+      balance -= tx.amount;
+      balance += newAmount;
+      transactions[i] = { ...tx, name: newName, amount: newAmount };
+      renderBalance();
+      renderTransactions();
+      saveData();
+    };
+
+    window.deleteTransaction = function(i) {
+      const tx = transactions[i];
+      if (confirm("Delete this transaction?")) {
+        balance -= tx.amount;
+        transactions.splice(i, 1);
+        renderBalance();
+        renderTransactions();
+        saveData();
+      }
+    };
+
+    editExact.addEventListener('click', () => {
+      const v = prompt('Enter exact balance:', balance);
+      if (v !== null) {
+        const parsed = parseFloat(v);
+        if (!isNaN(parsed)) {
+          balance = parsed;
+          renderBalance();
+          saveData();
+        }
+      }
+    });
+
+    toggleHide.addEventListener('click', () => {
+      if (balanceEl.textContent !== '••••••••') {
+        balanceEl.textContent = '••••••••';
+      } else {
+        renderBalance();
+      }
+    });
+
+    clearAll.addEventListener('click', () => {
+      if (confirm("Clear all transactions and reset balance?")) {
+        transactions = [];
+        balance = 0;
+        saveData();
+        renderBalance();
+        renderTransactions();
+      }
+    });
+
+    hideUiBtn.addEventListener('click', () => {
+      if (!uiHidden) {
+        controls.style.display = 'none';
+        txList.style.display = 'none';
+        hideUiBtn.textContent = '';
+        hideUiBtn.style.opacity = '0';
+        uiHidden = true;
+      } else {
+        controls.style.display = '';
+        hideUiBtn.textContent = 'Hide UI';
+        hideUiBtn.style.opacity = '1';
+        uiHidden = false;
+      }
+    });
+
+    // Double tap to show/hide transaction list
+    let lastTap = 0;
+    balanceEl.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastTap < 400) {
+        txList.style.display = txList.style.display === 'none' ? 'block' : 'none';
+      }
+      lastTap = now;
+    });
+
+    loadData();
+    renderBalance();
+    renderTransactions();
+
+    addTx.addEventListener('click', addTransaction);
+  </script>
+</body>
+</html>
